@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AssetList Pro — Үл Хөдлөх Хөрөнгийн Систем</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen">
+  <!-- Auth Screen -->
+  <div id="authScreen" class="min-h-screen flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-2xl shadow-lg p-6 border border-slate-200">
+      <div class="text-center mb-6">
+        <div class="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-blue-600 text-white font-bold text-xl mb-2">AL</div>
+        <h1 class="text-2xl font-bold text-slate-900">AssetList Pro</h1>
+        <p class="text-sm text-slate-500">Агентуудын нэгдсэн хөрөнгийн сан & CRM</p>
+      </div>
+
+      <div id="authError" class="hidden mb-4 p-3 rounded-lg bg-red-50 text-red-700 text-sm"></div>
+
+      <div class="space-y-4">
+        <div>
+          <label class="block text-sm font-medium mb-1">Имэйл хаяг</label>
+          <input id="authEmail" type="email" placeholder="agent@example.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1">Нууц үг</label>
+          <input id="authPassword" type="password" placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <div class="grid grid-cols-2 gap-3 pt-2">
+          <button id="loginBtn" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold transition">Нэвтрэх</button>
+          <button id="signupBtn" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-semibold transition">Бүртгүүлэх</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main App -->
+  <div id="appScreen" class="hidden min-h-screen flex flex-col">
+    <!-- Top Bar -->
+    <header class="bg-slate-900 text-white sticky top-0 z-30 shadow">
+      <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <span class="w-8 h-8 rounded-lg bg-blue-500 flex items-center justify-center font-bold">AL</span>
+          <div>
+            <div class="font-bold leading-tight">AssetList Pro</div>
+            <div id="currentUserEmail" class="text-xs text-slate-300"></div>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="openAddAssetBtn" class="px-3.5 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white text-sm font-semibold">+ Хөрөнгө нэмэх</button>
+          <button id="logoutBtn" class="px-3 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-sm">Гарах</button>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="bg-slate-800 border-t border-slate-700">
+        <div class="max-w-7xl mx-auto px-4 flex gap-1 overflow-x-auto text-sm">
+          <button data-tab="assets" class="tab-btn px-4 py-2.5 font-medium border-b-2 border-blue-400 text-white whitespace-nowrap">Хөрөнгийн сан</button>
+          <button data-tab="crm" class="tab-btn px-4 py-2.5 font-medium border-b-2 border-transparent text-slate-300 hover:text-white whitespace-nowrap">CRM Харилцагч</button>
+          <button data-tab="calc" class="tab-btn px-4 py-2.5 font-medium border-b-2 border-transparent text-slate-300 hover:text-white whitespace-nowrap">Шимтгэл тооцоолуур</button>
+          <button data-tab="fb" class="tab-btn px-4 py-2.5 font-medium border-b-2 border-transparent text-slate-300 hover:text-white whitespace-nowrap">FB Зар үүсгэгч</button>
+        </div>
+      </nav>
+    </header>
+
+    <main class="max-w-7xl w-full mx-auto px-4 py-6 flex-1">
+      <!-- TAB 1: ASSETS -->
+      <section id="tab-assets" class="tab-content space-y-4">
+        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 flex flex-wrap gap-3 items-center justify-between">
+          <input id="searchAssetInput" type="text" placeholder="Хотхон, байршил, төрлөөр хайх..." class="flex-1 min-w-[220px] px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+          <select id="filterTypeSelect" class="px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+            <option value="ALL">Бүх төрөл</option>
+            <option value="Орон сууц">Орон сууц</option>
+            <option value="Арилжааны талбай">Арилжааны талбай</option>
+            <option value="Газар">Газар</option>
+            <option value="Хаус">Хаус</option>
+          </select>
+          <select id="filterDealSelect" class="px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+            <option value="ALL">Худалдах & Түрээслэх</option>
+            <option value="Худалдана">Худалдана</option>
+            <option value="Түрээслүүлнэ">Түрээслүүлнэ</option>
+          </select>
+        </div>
+
+        <div id="assetsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </section>
+
+      <!-- TAB 2: CRM -->
+      <section id="tab-crm" class="tab-content hidden space-y-4">
+        <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+          <h2 class="text-lg font-bold mb-3">Шинэ харилцагч / Эрэлт бүртгэх</h2>
+          <form id="crmForm" class="grid grid-cols-1 md:grid-cols-4 gap-3">
+            <input id="crmName" type="text" required placeholder="Харилцагчийн нэр" class="px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            <input id="crmPhone" type="text" required placeholder="Утасны дугаар" class="px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            <input id="crmNeed" type="text" required placeholder="Хайж буй хөрөнгө (жишээ: 3 өрөө, Хүннү)" class="px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm">Хадгалах</button>
+          </form>
+        </div>
+        <div id="crmList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </section>
+
+      <!-- TAB 3: COMMISSION CALCULATOR -->
+      <section id="tab-calc" class="tab-content hidden">
+        <div class="bg-white max-w-xl mx-auto p-6 rounded-2xl shadow-sm border border-slate-200 space-y-4">
+          <h2 class="text-lg font-bold">Зуучлалын шимтгэл тооцоолуур</h2>
+          <div>
+            <label class="block text-sm font-medium mb-1">Хөрөнгийн үнэ (₮)</label>
+            <input id="calcPrice" type="number" placeholder="250000000" class="w-full px-3.5 py-2 rounded-xl border border-slate-300" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-sm font-medium mb-1">Нийт шимтгэлийн хувь (%)</label>
+              <input id="calcPercent" type="number" step="0.1" value="3" class="w-full px-3.5 py-2 rounded-xl border border-slate-300" />
+            </div>
+            <div>
+              <label class="block text-sm font-medium mb-1">Хуваалцах хувь (Co-broke %)</label>
+              <input id="calcSplit" type="number" step="1" value="50" class="w-full px-3.5 py-2 rounded-xl border border-slate-300" />
+            </div>
+          </div>
+          <button id="calcBtn" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold">Тооцоолох</button>
+          <div id="calcResult" class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1 text-sm hidden"></div>
+        </div>
+      </section>
+
+      <!-- TAB 4: FACEBOOK AD GENERATOR -->
+      <section id="tab-fb" class="tab-content hidden">
+        <div class="bg-white max-w-2xl mx-auto p-6 rounded-2xl shadow-sm border border-slate-200 space-y-4">
+          <h2 class="text-lg font-bold">Автомат Facebook зар үүсгэгч</h2>
+          <div>
+            <label class="block text-sm font-medium mb-1">Хөрөнгө сонгох</label>
+            <select id="fbAssetSelect" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-sm"></select>
+          </div>
+          <div>
+            <label class="block text-sm font-medium mb-1">Холбоо барих дугаар</label>
+            <input id="fbContactPhone" type="text" placeholder="89116662" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+          </div>
+          <textarea id="fbOutput" rows="10" class="w-full p-3.5 rounded-xl border border-slate-300 text-sm bg-slate-50"></textarea>
+          <button id="copyFbBtn" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm">Зарын текст хуулах</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Add Asset Modal -->
+  <div id="assetModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-lg rounded-2xl p-6 shadow-xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold">Шинэ хөрөнгө бүртгэх</h3>
+        <button id="closeAssetModal" class="text-slate-400 hover:text-slate-700 text-xl">&times;</button>
+      </div>
+      <form id="assetForm" class="space-y-3">
+        <input id="aTitle" type="text" required placeholder="Гарчиг (жишээ: Хүннү 2222 3 өрөө)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+        <div class="grid grid-cols-2 gap-3">
+          <select id="aType" class="px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+            <option value="Орон сууц">Орон сууц</option>
+            <option value="Арилжааны талбай">Арилжааны талбай</option>
+            <option value="Газар">Газар</option>
+            <option value="Хаус">Хаус</option>
+          </select>
+          <select id="aDeal" class="px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+            <option value="Худалдана">Худалдана</option>
+            <option value="Түрээслүүлнэ">Түрээслүүлнэ</option>
+          </select>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <input id="aArea" type="text" required placeholder="Талбай (жишээ: 82 мкв)" class="px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+          <input id="aPrice" type="text" required placeholder="Үнэ (жишээ: 380,000,000 ₮)" class="px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <input id="aLocation" type="text" required placeholder="Байршил / Дүүрэг" class="px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+          <input id="aWindow" type="text" placeholder="Цонхны чиглэл / Давхар" class="px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+        </div>
+        <input id="aOwnerPhone" type="text" required placeholder="Эзэмшигчийн утас (Co-broke хамгаалалттай)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+        <textarea id="aDesc" rows="3" placeholder="Нэмэлт тайлбар, давуу тал..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"></textarea>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold">Санд хадгалах</button>
+      </form>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+    import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, deleteDoc, doc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDZ8Iv8tPc6ueJ3zjXLCAC6MmeK7wvjF4w",
+      authDomain: "assetlistpro.firebaseapp.com",
+      projectId: "assetlistpro",
+      storageBucket: "assetlistpro.firebasestorage.app",
+      messagingSenderId: "852677318736",
+      appId: "1:852677318736:web:3ab67df97a671495c5d955",
+      measurementId: "G-8T73BQL3TQ"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    let currentUser = null;
+    let allAssets = [];
+    let unsubAssets = null;
+    let unsubCrm = null;
+
+    const authScreen = document.getElementById("authScreen");
+    const appScreen = document.getElementById("appScreen");
+    const authError = document.getElementById("authError");
+
+    function showAuthError(msg) {
+      authError.textContent = msg;
+      authError.classList.remove("hidden");
+    }
+
+    document.getElementById("loginBtn").addEventListener("click", async () => {
+      authError.classList.add("hidden");
+      try {
+        await signInWithEmailAndPassword(auth, authEmail.value.trim(), authPassword.value);
+      } catch (e) {
+        showAuthError("Нэвтрэхэд алдаа гарлаа: " + e.message);
+      }
+    });
+
+    document.getElementById("signupBtn").addEventListener("click", async () => {
+      authError.classList.add("hidden");
+      try {
+        await createUserWithEmailAndPassword(auth, authEmail.value.trim(), authPassword.value);
+      } catch (e) {
+        showAuthError("Бүртгүүлэхэд алдаа гарлаа: " + e.message);
+      }
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", () => signOut(auth));
+
+    onAuthStateChanged(auth, (user) => {
+      currentUser = user;
+      if (user) {
+        authScreen.classList.add("hidden");
+        appScreen.classList.remove("hidden");
+        currentUserEmail.textContent = user.email;
+        startListeners();
+      } else {
+        appScreen.classList.add("hidden");
+        authScreen.classList.remove("hidden");
+        if (unsubAssets) unsubAssets();
+        if (unsubCrm) unsubCrm();
+      }
+    });
+
+    // Tabs
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => {
+          b.classList.remove("border-blue-400", "text-white");
+          b.classList.add("border-transparent", "text-slate-300");
+        });
+        btn.classList.add("border-blue-400", "text-white");
+        btn.classList.remove("border-transparent", "text-slate-300");
+
+        document.querySelectorAll(".tab-content").forEach((sec) => sec.classList.add("hidden"));
+        document.getElementById("tab-" + btn.dataset.tab).classList.remove("hidden");
+      });
+    });
+
+    // Modal
+    openAddAssetBtn.addEventListener("click", () => assetModal.classList.remove("hidden"));
+    closeAssetModal.addEventListener("click", () => assetModal.classList.add("hidden"));
+
+    assetForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!currentUser) return;
+      await addDoc(collection(db, "assets"), {
+        title: aTitle.value.trim(),
+        type: aType.value,
+        deal: aDeal.value,
+        area: aArea.value.trim(),
+        price: aPrice.value.trim(),
+        location: aLocation.value.trim(),
+        window: aWindow.value.trim(),
+        ownerPhone: aOwnerPhone.value.trim(),
+        desc: aDesc.value.trim(),
+        ownerUid: currentUser.uid,
+        ownerEmail: currentUser.email,
+        createdAt: Date.now()
+      });
+      assetForm.reset();
+      assetModal.classList.add("hidden");
+    });
+
+    function startListeners() {
+      const qAssets = query(collection(db, "assets"), orderBy("createdAt", "desc"));
+      unsubAssets = onSnapshot(qAssets, (snap) => {
+        allAssets = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        renderAssets();
+        populateFbSelect();
+      });
+
+      const qCrm = query(collection(db, "crm_leads"), orderBy("createdAt", "desc"));
+      unsubCrm = onSnapshot(qCrm, (snap) => {
+        const leads = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        renderCrm(leads);
+      });
+    }
+
+    function renderAssets() {
+      const kw = searchAssetInput.value.trim().toLowerCase();
+      const tFilter = filterTypeSelect.value;
+      const dFilter = filterDealSelect.value;
+
+      const filtered = allAssets.filter((item) => {
+        const matchKw = !kw || [item.title, item.location, item.type, item.price].some((v) => (v || "").toLowerCase().includes(kw));
+        const matchType = tFilter === "ALL" || item.type === tFilter;
+        const matchDeal = dFilter === "ALL" || item.deal === dFilter;
+        return matchKw && matchType && matchDeal;
+      });
+
+      assetsGrid.innerHTML = filtered.length
+        ? filtered.map((item) => {
+            const isMine = currentUser && item.ownerUid === currentUser.uid;
+            const phoneDisplay = isMine
+              ? `<span class="font-semibold text-slate-900">${item.ownerPhone}</span>`
+              : `<span class="text-amber-700 bg-amber-50 px-2 py-0.5 rounded text-xs font-medium">Co-broke хамгаалалттай (Агент: ${item.ownerEmail || "Хамтрагч"})</span>`;
+
+            return `
+              <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex flex-col justify-between gap-4">
+                <div>
+                  <div class="flex items-center justify-between gap-2 mb-2">
+                    <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-blue-50 text-blue-700">${item.type} • ${item.deal}</span>
+                    ${isMine ? `<button onclick="window.deleteAsset('${item.id}')" class="text-xs text-red-500 hover:underline">Устгах</button>` : ""}
+                  </div>
+                  <h3 class="font-bold text-lg text-slate-900">${item.title}</h3>
+                  <p class="text-sm text-slate-500 mb-3">${item.location}${item.window ? " • " + item.window : ""}</p>
+                  <div class="flex items-center justify-between py-2 border-y border-slate-100 text-sm">
+                    <span>Талбай: <b>${item.area}</b></span>
+                    <span class="text-emerald-600 font-bold text-base">${item.price}</span>
+                  </div>
+                  ${item.desc ? `<p class="text-sm text-slate-600 mt-2.5">${item.desc}</p>` : ""}
+                </div>
+                <div class="text-xs pt-1">
+                  Эзэмшигчийн дугаар: ${phoneDisplay}
+                </div>
+              </div>
+            `;
+          }).join("")
+        : `<div class="col-span-full text-center py-12 text-slate-500 bg-white rounded-2xl border border-slate-200">Хөрөнгө олдсонгүй. "+ Хөрөнгө нэмэх" товчоор шинэ хөрөнгө оруулаарай.</div>`;
+    }
+
+    window.deleteAsset = async (id) => {
+      if (confirm("Энэ хөрөнгийг сангаас устгах уу?")) {
+        await deleteDoc(doc(db, "assets", id));
+      }
+    };
+
+    searchAssetInput.addEventListener("input", renderAssets);
+    filterTypeSelect.addEventListener("change", renderAssets);
+    filterDealSelect.addEventListener("change", renderAssets);
+
+    // CRM
+    crmForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!currentUser) return;
+      await addDoc(collection(db, "crm_leads"), {
+        name: crmName.value.trim(),
+        phone: crmPhone.value.trim(),
+        need: crmNeed.value.trim(),
+        agentEmail: currentUser.email,
+        createdAt: Date.now()
+      });
+      crmForm.reset();
+    });
+
+    function renderCrm(leads) {
+      crmList.innerHTML = leads.map((l) => `
+        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
+          <div class="font-bold text-slate-900">${l.name}</div>
+          <div class="text-sm text-blue-600 font-medium">${l.phone}</div>
+          <p class="text-sm text-slate-600 mt-2">Хэрэгцээ: ${l.need}</p>
+          <div class="text-xs text-slate-400 mt-2">Агент: ${l.agentEmail || ""}</div>
+        </div>
+      `).join("");
+    }
+
+    // Calculator
+    calcBtn.addEventListener("click", () => {
+      const price = Number(calcPrice.value || 0);
+      const pct = Number(calcPercent.value || 0);
+      const split = Number(calcSplit.value || 0);
+      const totalComm = price * (pct / 100);
+      const agentShare = totalComm * (split / 100);
+
+      calcResult.classList.remove("hidden");
+      calcResult.innerHTML = `
+        <div>Нийт шимтгэл: <b>${totalComm.toLocaleString()} ₮</b></div>
+        <div>Таны ноогдох хэсэг (${split}%): <b class="text-emerald-700">${agentShare.toLocaleString()} ₮</b></div>
+      `;
+    });
+
+    // FB Generator
+    function populateFbSelect() {
+      fbAssetSelect.innerHTML = allAssets.map((a, idx) => `<option value="${idx}">${a.title} (${a.price})</option>`).join("");
+      buildFbText();
+    }
+
+    function buildFbText() {
+      const item = allAssets[fbAssetSelect.value];
+      if (!item) {
+        fbOutput.value = "";
+        return;
+      }
+      const phone = fbContactPhone.value.trim() || "Холбоо барих дугаар оруулна уу";
+      fbOutput.value = [
+        `🏡 ${item.deal.toUpperCase()} — ${item.title}`,
+        `📍 Байршил: ${item.location}`,
+        `📐 Талбай: ${item.area}`,
+        item.window ? `🧭 Цонх / Давхар: ${item.window}` : null,
+        `💰 Үнэ: ${item.price}`,
+        item.desc ? `\n✨ ${item.desc}` : null,
+        `\n📞 Холбоо барих: ${phone}`
+      ].filter(Boolean).join("\n");
+    }
+
+    fbAssetSelect.addEventListener("change", buildFbText);
+    fbContactPhone.addEventListener("input", buildFbText);
+
+    copyFbBtn.addEventListener("click", () => {
+      fbOutput.select();
+      document.execCommand("copy");
+      copyFbBtn.textContent = "Хуулагдлаа!";
+      setTimeout(() => (copyFbBtn.textContent = "Зарын текст хуулах"), 1500);
+    });
+  </script>
+</body>
+</html>
